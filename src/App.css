@@ -1,38 +1,825 @@
-.App {
+/* ── Base ── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+::selection {
+  background: var(--text-primary);
+  color: var(--bg);
+}
+
+.app {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Cap message ── */
+.cap-message {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 16px;
+}
+
+/* ── Date ── */
+.date {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 40px;
+  color: var(--text-primary);
+}
+
+.date-small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-bottom: 48px;
+}
+
+/* ── Input ── */
+.input-row {
+  margin-bottom: 32px;
+}
+
+.task-input {
+  width: 100%;
+  padding: 12px 0;
+  font-size: 16px;
+  font-family: inherit;
+  border: none;
+  border-bottom: 2px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.task-input::placeholder {
+  color: var(--text-muted);
+}
+
+.task-input:focus {
+  border-bottom-color: var(--text-primary);
+}
+
+/* ── Task list ── */
+.task-list {
+  list-style: none;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-light);
+  transition: border-color 0.15s;
+}
+
+.task-item.drag-over {
+  border-top: 2px solid var(--text-primary);
+}
+
+.task-item.dragging {
+  opacity: 0.4;
+}
+
+/* ── Drag handle ── */
+.drag-handle {
+  font-size: 14px;
+  color: var(--text-muted);
+  cursor: grab;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  line-height: 1;
+}
+
+.task-item:hover .drag-handle {
+  opacity: 1;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.task-number {
+  font-size: 14px;
+  color: var(--text-muted);
+  min-width: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-text {
+  flex: 1;
+  font-size: 16px;
+  color: var(--text-primary);
+  line-height: 1.4;
+  cursor: text;
+}
+
+.task-edit-input {
+  flex: 1;
+  font-size: 16px;
+  font-family: inherit;
+  line-height: 1.4;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.task-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ── Start my day button ── */
+.start-day-btn {
+  display: block;
+  margin-top: 40px;
+  padding: 12px 32px;
+  background: var(--text-primary);
+  color: var(--bg);
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  width: 100%;
+}
+
+.start-day-btn:hover {
+  opacity: 0.85;
+}
+
+/* ── Focus screen: active task ── */
+.active-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 48px;
+  padding: 20px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  transition: opacity 0.4s ease;
+}
+
+.active-task.completing {
+  opacity: 0.3;
+}
+
+.active-task-text-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.active-task-text {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+  cursor: text;
+}
+
+.active-task-edit {
+  display: block;
+  width: 100%;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-family: inherit;
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.active-task-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.active-task:hover .active-task-actions {
+  opacity: 1;
+}
+
+/* ── Complete button ── */
+.complete-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: 4px;
+  padding: 0;
+  background: none;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s;
+}
+
+.complete-btn:hover {
+  border-color: var(--text-primary);
+}
+
+.complete-btn:disabled {
+  cursor: default;
+}
+
+.check-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.complete-btn:hover .check-icon {
+  opacity: 0.5;
+}
+
+.active-task.completing .active-task-actions {
+  opacity: 1;
+}
+
+.active-task.completing .complete-btn {
+  border-color: var(--text-primary);
+}
+
+.active-task.completing .check-icon {
+  opacity: 1;
+  color: var(--text-primary);
+  animation: draw-check 0.35s ease forwards;
+}
+
+@keyframes draw-check {
+  from {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    opacity: 0;
+  }
+  to {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* ── Break prompt ── */
+.break-prompt {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 32px;
+  cursor: pointer;
+  animation: fade-in-out 5s ease forwards;
+}
+
+@keyframes fade-in-out {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ── Focus footer ── */
+.focus-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-link,
+.history-link {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+  opacity: 0.6;
+}
+
+.footer-link:hover,
+.history-link:hover {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+/* ── History header ── */
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 48px;
+}
+
+.history-header .date {
+  margin-bottom: 0;
+}
+
+/* ── History screen ── */
+.history-list {
+  padding-bottom: 48px;
+}
+
+.history-empty {
+  font-size: 15px;
+  color: var(--text-muted);
+  padding-top: 48px;
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.history-day {
+  margin-bottom: 32px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+.history-date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+.history-tasks {
+  list-style: none;
+}
+
+.history-task {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.history-check {
+  font-size: 12px;
+  color: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── All done ── */
+.all-done {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  gap: 16px;
+  padding-top: 80px;
 }
 
-.App-link {
-  color: #61dafb;
+.all-done-check {
+  font-size: 48px;
+  color: var(--text-muted);
+  line-height: 1;
 }
 
-@keyframes App-logo-spin {
+.all-done-text {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ── Undo toast ── */
+.undo-toast {
+  margin-top: auto;
+  padding-top: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--border-light);
+  animation: toast-in 0.25s ease;
+}
+
+@keyframes toast-in {
   from {
-    transform: rotate(0deg);
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
-    transform: rotate(360deg);
+    opacity: 1;
+    transform: translateY(0);
   }
+}
+
+.undo-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.undo-text {
+  font-size: 14px;
+  color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-text strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.undo-btn {
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.undo-btn:hover {
+  opacity: 0.7;
+}
+
+.undo-bar {
+  height: 3px;
+  background: var(--text-muted);
+  transform-origin: left;
+  animation: undo-countdown linear forwards;
+}
+
+@keyframes undo-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Focus screen: remaining tasks ── */
+.remaining-list {
+  list-style: none;
+  border-top: 1px solid var(--border-light);
+}
+
+.remaining-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  font-size: 15px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+  transition: color 0.15s;
+  animation: slide-in 0.2s ease;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.remaining-item .drag-handle {
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: grab;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  line-height: 1;
+}
+
+.remaining-item:hover .drag-handle {
+  opacity: 1;
+}
+
+.remaining-item.drag-over {
+  border-top: 2px solid var(--text-primary);
+}
+
+.remaining-item.dragging {
+  opacity: 0.4;
+}
+
+.remaining-item-text {
+  flex: 1;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.remaining-item-text:hover {
+  color: var(--text-primary);
+}
+
+/* ── Push to tomorrow ── */
+.push-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.remaining-item:hover .push-btn {
+  opacity: 1;
+}
+
+.push-btn:hover {
+  color: var(--text-primary);
+}
+
+.push-active-btn {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.push-active-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ── Carried over ── */
+.carried-over-dot {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* ── Parking lot ── */
+.parking-lot {
+  margin-top: auto;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-light);
+}
+
+.parking-input-row {
+  margin-bottom: 8px;
+}
+
+.parking-input {
+  width: 100%;
+  padding: 8px 0;
+  font-size: 13px;
+  font-family: 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text-muted);
+  outline: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.parking-input::placeholder {
+  color: var(--border);
+  font-style: italic;
+}
+
+.parking-input:focus {
+  border-bottom-color: var(--border);
+  color: var(--text-primary);
+}
+
+.parking-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  font-family: 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+  opacity: 0.7;
+}
+
+.parking-toggle:hover {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.parking-arrow {
+  font-size: 8px;
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+.parking-arrow.open {
+  transform: rotate(90deg);
+}
+
+.parking-list {
+  list-style: none;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.parking-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  font-family: 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.parking-item-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.parking-edit-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-family: 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.parking-promote-btn,
+.parking-delete-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--border);
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.parking-item:hover .parking-promote-btn,
+.parking-item:hover .parking-delete-btn {
+  opacity: 1;
+}
+
+.parking-promote-btn:hover,
+.parking-delete-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ── Theme selector ── */
+.theme-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.theme-btn {
+  padding: 4px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-btn.active {
+  border-color: var(--text-muted);
+}
+
+.theme-btn:hover {
+  border-color: var(--text-primary);
+}
+
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+/* ── Theme variables ── */
+
+/* Light (default) */
+:root,
+[data-theme="light"] {
+  --text-primary: #1a1a1a;
+  --text-muted: #999;
+  --border: #ccc;
+  --border-light: #eee;
+  --bg: #fff;
+  --card-bg: #f5f5f5;
+}
+
+/* Dark */
+[data-theme="dark"] {
+  --text-primary: #e8e8e8;
+  --text-muted: #666;
+  --border: #444;
+  --border-light: #2a2a2a;
+  --bg: #111;
+  --card-bg: #1a1a1a;
+}
+
+/* Vivid */
+[data-theme="vivid"] {
+  --text-primary: #ffffff;
+  --text-muted: #94a3b8;
+  --border: #3b82f6;
+  --border-light: #1e3a5f;
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+}
+
+/* Pastel */
+[data-theme="pastel"] {
+  --text-primary: #4a3f5c;
+  --text-muted: #9b8fb0;
+  --border: #d4c5e2;
+  --border-light: #f0e8f7;
+  --bg: #faf5ff;
+  --card-bg: #f0e8f7;
+}
+
+/* Neon */
+[data-theme="neon"] {
+  --text-primary: #00ff88;
+  --text-muted: #338866;
+  --border: #00cc6a;
+  --border-light: #0a2a1a;
+  --bg: #050f0a;
+  --card-bg: #0a1f14;
 }
